@@ -137,9 +137,8 @@ describe("EventHeader", () => {
       openSpy.mockRestore();
     });
 
-    it("shows an info toast when the organizer has no linkedin_id", async () => {
+    it("hides the LinkedIn profile action when the organizer has no linkedin_id", () => {
       const openSpy = vi.spyOn(window, "open").mockImplementation(() => null);
-      const user = userEvent.setup();
 
       render(
         <EventHeader
@@ -148,8 +147,9 @@ describe("EventHeader", () => {
         />,
       );
 
-      await user.click(screen.getByText(TEXT.event.header.viewProfile));
-
+      expect(
+        screen.queryByText(TEXT.event.header.viewProfile),
+      ).not.toBeInTheDocument();
       expect(openSpy).not.toHaveBeenCalled();
 
       openSpy.mockRestore();
