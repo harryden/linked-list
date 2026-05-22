@@ -15,9 +15,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import type { EventRow } from "@/hooks/useEvents";
-import type { ProfileRow } from "@/hooks/useProfile";
 import { TEXT } from "@/constants/text";
-import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
@@ -26,10 +24,18 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+export interface OrganizerInfo {
+  id: string | null;
+  name: string | null;
+  avatar_url: string | null;
+  headline?: string | null;
+  linkedin_id?: string | null;
+}
+
 interface EventHeaderProps {
   event: EventRow;
   eventCode: string;
-  organizer?: ProfileRow | null;
+  organizer?: OrganizerInfo | null;
   currentUserId: string | null;
   isOrganizer: boolean;
   isAttending: boolean;
@@ -51,7 +57,6 @@ const EventHeader = ({
   onEdit,
   onDelete,
 }: EventHeaderProps) => {
-  const { toast } = useToast();
   const eventStartDate = useMemo(() => {
     if (!event.starts_at) {
       return null;
@@ -328,27 +333,23 @@ const EventHeader = ({
                   </p>
                 )}
               </div>
-              <Button
-                className="flex items-center gap-2 bg-linkedin hover:bg-linkedin-hover text-white py-1.5 px-3 rounded text-xs font-medium transition-colors"
-                onClick={() => {
-                  if (organizer.linkedin_id) {
+              {organizer.linkedin_id && (
+                <Button
+                  className="flex items-center gap-2 bg-linkedin hover:bg-linkedin-hover text-white py-1.5 px-3 rounded text-xs font-medium transition-colors"
+                  onClick={() => {
                     window.open(
                       `https://www.linkedin.com/in/${organizer.linkedin_id}`,
                       "_blank",
                       "noopener,noreferrer",
                     );
-                  } else {
-                    toast({
-                      description: TEXT.event.header.linkedInMissing,
-                    });
-                  }
-                }}
-              >
-                <Linkedin className="h-4 w-4" aria-hidden="true" />
-                {currentUserId === organizer.id
-                  ? TEXT.event.header.viewSelfProfile
-                  : TEXT.event.header.viewProfile}
-              </Button>
+                  }}
+                >
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
+                  {currentUserId === organizer.id
+                    ? TEXT.event.header.viewSelfProfile
+                    : TEXT.event.header.viewProfile}
+                </Button>
+              )}
             </div>
           )}
         </div>

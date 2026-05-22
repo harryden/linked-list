@@ -1,16 +1,16 @@
 import { Link } from "react-router-dom";
 import { Card, CardContent } from "@/components/ui/card";
 import EventHeader from "@/pages/event/components/EventHeader";
+import type { OrganizerInfo } from "@/pages/event/components/EventHeader";
 import AttendButton from "@/pages/event/components/AttendButton";
 import PageContainer from "@/components/layout/PageContainer";
 import { TEXT } from "@/constants/text";
 import type { EventRow } from "@/hooks/useEvents";
-import type { ProfileRow } from "@/hooks/useProfile";
 
 interface EventUnauthorizedProps {
   event: EventRow;
   eventCode: string;
-  organizer?: ProfileRow;
+  organizer?: OrganizerInfo | null;
   currentUserId: string | null;
   isOrganizer: boolean;
   isAttending: boolean;

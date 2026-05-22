@@ -7,6 +7,10 @@ export type PublicOrganizerProfileRow =
   Database["public"]["Views"]["public_organizer_profiles"]["Row"];
 
 export const profileQueryKey = (userId?: string) => ["profile", userId];
+export const fullOrganizerProfileQueryKey = (userId?: string) => [
+  "full-organizer-profile",
+  userId,
+];
 export const publicOrganizerProfileQueryKey = (userId?: string) => [
   "public-organizer-profile",
   userId,
@@ -36,11 +40,41 @@ export const fetchProfile = async (
   return data ?? null;
 };
 
-export const useMyProfile = (userId?: string) => {
+export const useMyProfile = (
+  userId?: string,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: profileQueryKey(userId),
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && (options?.enabled ?? true),
     queryFn: () => fetchProfile(userId!),
+  });
+};
+
+export const fetchFullOrganizerProfile = async (
+  userId: string,
+): Promise<ProfileRow | null> => {
+  const { data, error } = await supabase
+    .from("profiles")
+    .select("*")
+    .eq("id", userId)
+    .maybeSingle();
+
+  if (error) {
+    throw error;
+  }
+
+  return data ?? null;
+};
+
+export const useFullOrganizerProfile = (
+  userId?: string,
+  options?: { enabled?: boolean },
+) => {
+  return useQuery({
+    queryKey: fullOrganizerProfileQueryKey(userId),
+    enabled: Boolean(userId) && (options?.enabled ?? true),
+    queryFn: () => fetchFullOrganizerProfile(userId!),
   });
 };
 
@@ -60,10 +94,13 @@ export const fetchPublicOrganizerProfile = async (
   return data ?? null;
 };
 
-export const usePublicOrganizerProfile = (userId?: string) => {
+export const usePublicOrganizerProfile = (
+  userId?: string,
+  options?: { enabled?: boolean },
+) => {
   return useQuery({
     queryKey: publicOrganizerProfileQueryKey(userId),
-    enabled: Boolean(userId),
+    enabled: Boolean(userId) && (options?.enabled ?? true),
     queryFn: () => fetchPublicOrganizerProfile(userId!),
   });
 };

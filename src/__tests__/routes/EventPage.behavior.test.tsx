@@ -1,6 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { renderWithProviders } from "@/test-utils/render";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import EventPage from "@/pages/EventPage";
 import { TEXT } from "@/constants/text";
@@ -20,18 +20,27 @@ const createDeferred = <T,>() => {
   return { promise, resolve, reject };
 };
 
-type OrganizerProfile = {
+type FullOrganizerProfile = {
   id: string;
   name: string;
   headline?: string | null;
+  avatar_url?: string | null;
+  linkedin_id?: string | null;
+};
+
+type PublicOrganizerProfile = {
+  id: string;
+  name: string;
+  avatar_url: string | null;
 };
 
 type LocationMocksOptions = {
   event: typeof baseEvent;
   currentUserId: string | null;
   userAttendance?: unknown[];
-  attendeeProfiles?: OrganizerProfile[];
-  organizerProfile?: OrganizerProfile | null;
+  attendeeProfiles?: FullOrganizerProfile[];
+  organizerProfile?: FullOrganizerProfile | null;
+  publicOrganizerProfile?: PublicOrganizerProfile | null;
   deleteResult?: { data: unknown; error: unknown };
   resolveEventWith?: "immediate" | "deferred";
 };
@@ -45,6 +54,11 @@ const setupEventPageMocks = ({
     id: event.organizer_id ?? "organizer-1",
     name: "Organizer One",
     headline: "Event Host",
+  },
+  publicOrganizerProfile = {
+    id: event.organizer_id ?? "organizer-1",
+    name: "Organizer One",
+    avatar_url: null,
   },
   deleteResult = { data: null, error: null },
   resolveEventWith = "immediate",
@@ -88,6 +102,12 @@ const setupEventPageMocks = ({
   profileQuery.select.mockReturnValue(profileQuery);
   profileQuery.eq.mockReturnValue(profileQuery);
 
+  const publicProfileQuery = createQueryStub({
+    maybeSingleResult: { data: publicOrganizerProfile, error: null },
+  });
+  publicProfileQuery.select.mockReturnValue(publicProfileQuery);
+  publicProfileQuery.eq.mockReturnValue(publicProfileQuery);
+
   const deleteQuery = createQueryStub({
     baseResult: deleteResult,
     maybeSingleResult: deleteResult,
@@ -127,10 +147,14 @@ const setupEventPageMocks = ({
       return profileQuery;
     }
 
+    if (table === "public_organizer_profiles") {
+      return publicProfileQuery;
+    }
+
     return createQueryStub();
   });
 
-  return { deferred };
+  return { deferred, profileQuery, publicProfileQuery };
 };
 
 describe("EventPage behavior", () => {
@@ -235,6 +259,50 @@ describe("EventPage behavior", () => {
         name: TEXT.event.attendButton.checkInLinkedIn,
       }),
     ).toBeInTheDocument();
+  });
+
+  it("fetches only the public organizer profile for anonymous visitors", async () => {
+    const { profileQuery, publicProfileQuery } = setupEventPageMocks({
+      event: baseEvent,
+      currentUserId: null,
+      userAttendance: [],
+      attendeeProfiles: [],
+    });
+
+    renderEventPage();
+
+    expect(
+      await screen.findByText(TEXT.event.page.guestNotice),
+    ).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(publicProfileQuery.maybeSingle).toHaveBeenCalledTimes(1);
+    });
+    expect(publicProfileQuery.select).toHaveBeenCalledWith(
+      "id, name, avatar_url",
+    );
+    expect(profileQuery.maybeSingle).not.toHaveBeenCalled();
+  });
+
+  it("fetches only the full organizer profile for authorized authenticated viewers", async () => {
+    const { profileQuery, publicProfileQuery } = setupEventPageMocks({
+      event: baseEvent,
+      currentUserId: "attendee-1",
+      userAttendance: [{ id: "attendance-1" }],
+      attendeeProfiles: [
+        { id: "attendee-1", name: "Guest One", headline: "Attendee" },
+      ],
+    });
+
+    renderEventPage();
+
+    expect(await screen.findByText(baseEvent.name)).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(profileQuery.maybeSingle).toHaveBeenCalledTimes(1);
+    });
+    expect(profileQuery.select).toHaveBeenCalledWith("*");
+    expect(publicProfileQuery.maybeSingle).not.toHaveBeenCalled();
   });
 
   it("completes the delete flow, shows feedback, and redirects to the dashboard", async () => {

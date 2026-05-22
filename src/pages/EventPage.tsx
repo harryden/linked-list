@@ -36,7 +36,10 @@ import {
   useJoinEvent,
   useRealtimeAttendances,
 } from "@/hooks/useAttendances";
-import { usePublicOrganizerProfile } from "@/hooks/useProfile";
+import {
+  useFullOrganizerProfile,
+  usePublicOrganizerProfile,
+} from "@/hooks/useProfile";
 import { TEXT } from "@/constants/text";
 import { eventCodeFromId } from "@/lib/events";
 import { analytics } from "@/lib/analytics";
@@ -120,10 +123,6 @@ const EventPage = () => {
     }
   }, [eventError, toast]);
 
-  const { data: organizerProfile } = usePublicOrganizerProfile(
-    event?.organizer_id,
-  );
-
   const { data: userAttendance, isLoading: isUserAttendanceLoading } =
     useAttendances({
       eventId: event?.id,
@@ -138,6 +137,32 @@ const EventPage = () => {
   const isAttending = (userAttendance?.length ?? 0) > 0;
 
   const canViewAttendees = Boolean(event && (isOrganizer || isAttending));
+  const canViewFullOrganizerProfile = Boolean(
+    event?.organizer_id && canViewAttendees,
+  );
+  const canFetchOrganizerProfile = Boolean(
+    event?.organizer_id &&
+      !isSessionLoading &&
+      (!currentUserId || isOrganizer || !isUserAttendanceLoading),
+  );
+  const shouldFetchFullOrganizerProfile =
+    canFetchOrganizerProfile && canViewFullOrganizerProfile;
+  const shouldFetchPublicOrganizerProfile =
+    canFetchOrganizerProfile && !shouldFetchFullOrganizerProfile;
+
+  const { data: publicOrganizerProfile } = usePublicOrganizerProfile(
+    event?.organizer_id,
+    { enabled: shouldFetchPublicOrganizerProfile },
+  );
+
+  const { data: fullOrganizerProfile } = useFullOrganizerProfile(
+    event?.organizer_id,
+    {
+      enabled: shouldFetchFullOrganizerProfile,
+    },
+  );
+
+  const organizerProfile = fullOrganizerProfile ?? publicOrganizerProfile;
 
   const { data: attendeeRecords, isLoading: isAttendeesLoading } =
     useAttendances({
