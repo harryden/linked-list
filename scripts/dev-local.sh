@@ -43,11 +43,11 @@ VITE_PUBLIC_URL=http://localhost:5173
 EOF
 
 echo "Seeding local database..."
-# Run db:seed with required environment variables
+# Run db:seed with required environment variables via 1Password CLI
 SUPABASE_SEED_ALLOW_WRITES=true \
 SUPABASE_URL=$URL \
 SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY \
-npm run db:seed
+op run --env-file=.env.local -- npm run db:seed
 
 echo "Starting development server..."
-npm run dev
+op run --env-file=.env.local -- npm run dev
