@@ -83,3 +83,11 @@ PR descriptions must not be empty. They must summarize the git diff and relevant
 - Breaking changes
 - Large refactors — confirm scope before starting
 - Anything you're unsure about — ask rather than guess
+
+## Secrets policy
+
+- Never read, print, copy, summarize, or modify `.env`, `.env.local`, or any `.env.*` file (except `.env.example`)
+- `.env.example` is the only allowed `.env*` file to reference — use it for variable names only
+- Never add real credentials to code, tests, logs, commits, or PR descriptions
+- OAuth client secrets must remain server-side only
+- Use mocked OAuth responses in tests unless explicitly instructed otherwise
