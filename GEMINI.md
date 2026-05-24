@@ -2,8 +2,8 @@ See `WORKFLOW.md` for shared GitHub workflow, PR signaling, review assignment, a
 
 ## Secrets policy
 
-- Never read, print, copy, summarize, or modify .env, .env.local, or .env.*
-- Use .env.example for variable names only
+- Never read, print, copy, summarize, or modify `.env`, `.env.local`, or any `.env.*` file (except `.env.example`)
+- `.env.example` is the only allowed `.env*` file to reference — use it for variable names only
 - Never add real credentials to code, tests, logs, commits, or PR descriptions
 - OAuth client secrets must remain server-side only
 - Use mocked OAuth responses in tests unless explicitly instructed otherwise
