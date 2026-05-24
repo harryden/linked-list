@@ -1,5 +1,13 @@
 See `WORKFLOW.md` for shared GitHub workflow, PR signaling, review assignment, and merge rules. See `CLAUDE.md` for additional AI agent guidelines.
 
+## Secrets policy
+
+- Never read, print, copy, summarize, or modify `.env`, `.env.local`, or any `.env.*` file (except `.env.example`)
+- `.env.example` is the only allowed `.env*` file to reference — use it for variable names only
+- Never add real credentials to code, tests, logs, commits, or PR descriptions
+- OAuth client secrets must remain server-side only
+- Use mocked OAuth responses in tests unless explicitly instructed otherwise
+
 ## AI Agent Mandates
 
 - **Always Sign Commits**: Use GPG signing for every commit to ensure authenticity and maintain verified status in GitHub.
