@@ -38,11 +38,11 @@ if ! op run --env-file=.env.local -- supabase start >/dev/null; then
 fi
 
 echo "Reading Supabase local credentials..."
-STATUS=$(supabase status)
+STATUS_ENV=$(supabase status -o env 2>/dev/null || true)
 
-URL=$(echo "$STATUS" | grep "API URL" | awk '{print $NF}')
-ANON_KEY=$(echo "$STATUS" | grep "anon key" | awk '{print $NF}')
-SERVICE_ROLE_KEY=$(echo "$STATUS" | grep "service_role key" | awk '{print $NF}')
+URL=$(echo "$STATUS_ENV" | sed -n 's/^API_URL="\(.*\)"$/\1/p')
+ANON_KEY=$(echo "$STATUS_ENV" | sed -n 's/^ANON_KEY="\(.*\)"$/\1/p')
+SERVICE_ROLE_KEY=$(echo "$STATUS_ENV" | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')
 
 if [ -z "$URL" ] || [ -z "$ANON_KEY" ] || [ -z "$SERVICE_ROLE_KEY" ]; then
   echo "Error: Could not retrieve Supabase credentials from 'supabase status'." >&2
