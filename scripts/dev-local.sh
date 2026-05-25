@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
-for cmd in supabase op npm jq; do
+for cmd in supabase op npm jq lsof; do
   if ! command -v "$cmd" >/dev/null 2>&1; then
     echo "Error: required command '$cmd' is not installed or not on PATH." >&2
     exit 1
@@ -30,12 +30,11 @@ if [ ! -f .env.local ]; then
   exit 1
 fi
 
-echo "Starting Supabase local environment..."
-if ! supabase status >/dev/null 2>&1; then
-  if ! op run --env-file=.env.local -- supabase start >/dev/null; then
-    echo "Error: 'supabase start' failed. Is Docker running?" >&2
-    exit 1
-  fi
+echo "Resetting Supabase local environment..."
+supabase stop >/dev/null 2>&1 || true
+if ! op run --env-file=.env.local -- supabase start >/dev/null; then
+  echo "Error: 'supabase start' failed. Is Docker running?" >&2
+  exit 1
 fi
 
 echo "Reading Supabase local credentials..."
@@ -80,6 +79,12 @@ if jq -e '.scripts["db:seed"]' package.json >/dev/null 2>&1; then
   op run --env-file=.env.local -- npm run db:seed
 else
   echo "Skipping seed step (no db:seed script in package.json yet)."
+fi
+
+if lsof -nP -iTCP:"$VITE_PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "Error: port $VITE_PORT is already in use by another process." >&2
+  echo "Find it with 'lsof -nP -iTCP:$VITE_PORT -sTCP:LISTEN' and stop it, or change the port in vite.config.ts." >&2
+  exit 1
 fi
 
 echo "Starting development server..."

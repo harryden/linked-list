@@ -19,3 +19,5 @@ npm run dev
 ```
 
 Port: `8080`
+
+For local Supabase + OAuth development (no remote dependency), see [DEV.md](DEV.md).
