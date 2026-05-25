@@ -61,10 +61,6 @@ The remote backup is created automatically on the first local run.
 
 **OAuth provider behaves like it's disabled even though it's enabled in `supabase/config.toml`** — Supabase only reads the `env(VAR)` interpolations at boot. If you change credentials in `.env.local` (or change the op:// references), the script's stop+start cycle will reload them.
 
-## Known gaps
-
-- **No DB seeding yet.** The script's seed step is gated on a `db:seed` npm script which doesn't exist. Tracked as a follow-up (the local DB starts empty after `supabase start`).
-
 ## Architecture notes
 
 - OAuth secrets live in 1Password. `.env.local` only holds op:// _references_; never paste real credentials in.
