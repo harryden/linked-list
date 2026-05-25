@@ -18,8 +18,9 @@ for cmd in supabase op npm jq; do
   fi
 done
 
-if ! op whoami >/dev/null 2>&1; then
-  echo "Error: 1Password CLI is not signed in. Run 'eval \$(op signin)' first." >&2
+if ! op vault list >/dev/null 2>&1; then
+  echo "Error: 1Password CLI cannot reach your vaults." >&2
+  echo "Sign in with 'eval \$(op signin)', or enable desktop-app integration in 1Password > Developer settings." >&2
   exit 1
 fi
 
@@ -55,6 +56,9 @@ if [ ! -f .env.local.remote-backup ]; then
   cp .env.local .env.local.remote-backup
 fi
 
+VITE_PORT=$(grep -oE 'port:[[:space:]]*[0-9]+' vite.config.ts 2>/dev/null | grep -oE '[0-9]+' | head -1)
+VITE_PORT=${VITE_PORT:-5173}
+
 echo "Refreshing local Supabase credentials in .env.local..."
 TMP_ENV=$(mktemp)
 trap 'rm -f "$TMP_ENV"' EXIT
@@ -65,7 +69,7 @@ grep -v -E '^(VITE_PUBLIC_SUPABASE_URL|VITE_PUBLIC_SUPABASE_ANON_KEY|VITE_PUBLIC
   echo "# Local Supabase (managed by scripts/dev-local.sh; do not edit)"
   echo "VITE_PUBLIC_SUPABASE_URL=$URL"
   echo "VITE_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
-  echo "VITE_PUBLIC_URL=http://localhost:5173"
+  echo "VITE_PUBLIC_URL=http://localhost:$VITE_PORT"
 } > .env.local
 
 if jq -e '.scripts["db:seed"]' package.json >/dev/null 2>&1; then
