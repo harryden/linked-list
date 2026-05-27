@@ -9,6 +9,7 @@ All AI agents must follow the shared process in `WORKFLOW.md`.
 - Never add real credentials to code, tests, logs, commits, or PR descriptions
 - OAuth client secrets must remain server-side only
 - Use mocked OAuth responses in tests unless explicitly instructed otherwise
+- Secrets are managed via 1Password CLI. Run the app locally with `op run --env-file=.env.local` and store secrets as `op://vault/item/field` references in `.env.local` — never as plaintext.
 
 ## Required Reading
 
