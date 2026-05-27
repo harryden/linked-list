@@ -148,3 +148,6 @@ vite.config.ts.timestamp-*
 .vercel/
 test-results/
 .worktrees
+
+# Supabase
+supabase/.branches/
