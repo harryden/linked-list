@@ -1,23 +1,19 @@
 # Linked List
 
-## Tech Stack
+Check in to an event by scanning a QR code and signing in with LinkedIn. Everyone who has checked in can see who else is there, and the list updates live.
 
-- React, Vite, TypeScript
-- Tailwind CSS, Radix UI
-- Supabase (PostgreSQL, Realtime, Edge Functions)
-- Resend
-- Vitest, Playwright
+Try it: [thelinkedlist.xyz](https://thelinkedlist.xyz)
 
-## Setup
+Organisers can create events, show the QR code and download the attendee list as a CSV file.
 
-```bash
-git clone https://github.com/harryden/linked-list.git
-cd linked-list
-npm install
-cp .env.example .env
-npm run dev
-```
+## Run it
 
-Port: `8080`
+React, TypeScript and Supabase.
 
-For local Supabase + OAuth development (no remote dependency), see [DEV.md](DEV.md).
+    git clone https://github.com/harryden/linked-list.git
+    cd linked-list
+    npm install
+    cp .env.example .env
+    npm run dev
+
+[DEV.md](DEV.md) explains how to run Supabase and the sign-in locally.
