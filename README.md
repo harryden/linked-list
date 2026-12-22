@@ -1,5 +1,9 @@
 # Linked List
 
+Event check-in app with QR codes and LinkedIn. Attendees can see who else has checked in.
+
+[thelinkedlist.xyz](https://thelinkedlist.xyz)
+
 ## Tech Stack
 
 - React, Vite, TypeScript
